@@ -111,3 +111,23 @@ def test_add_choice_with_empty_text_raises():
 
     with pytest.raises(Exception):
         question.add_choice('')
+
+
+@pytest.fixture
+def multiple_choice_question():
+    question = Question(title='Which are prime numbers?', max_selections=2)
+    question.add_choice('2', is_correct=True)
+    question.add_choice('3', is_correct=True)
+    question.add_choice('4', is_correct=False)
+    return question
+
+def test_selecting_only_correct_choices_returns_all_of_them(multiple_choice_question):
+    assert multiple_choice_question.correct_selected_choices([1, 2]) == [1, 2]
+
+def test_selecting_a_wrong_choice_returns_no_correct_ids(multiple_choice_question):
+    assert multiple_choice_question.correct_selected_choices([3]) == []
+
+def test_removed_correct_choice_is_no_longer_counted(multiple_choice_question):
+    multiple_choice_question.remove_choice_by_id(1)
+
+    assert multiple_choice_question.correct_selected_choices([2, 3]) == [2]
